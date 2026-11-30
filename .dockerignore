@@ -1,0 +1,12 @@
+node_modules
+.pnpm-store
+dist
+data
+tmp
+test-results
+playwright-report
+.git
+.env
+*.log
+release
+.release-cache

@@ -1,0 +1,3 @@
+# Preserve exact source, launcher and third-party notice bytes on Windows.
+# The release builder verifies the upstream notice files with SHA-256.
+* -text

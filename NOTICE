@@ -1,0 +1,44 @@
+隐形战争 / Invisible War
+Copyright (c) 2026 isin ，R
+
+Required Notice: Copyright (c) 2026 isin ，R
+Required Notice: 原作：isin ，R
+
+Project-owned code is licensed under the PolyForm Noncommercial License 1.0.0.
+The full, unmodified license is included in LICENSE.
+Official license source:
+https://polyformproject.org/licenses/noncommercial/1.0.0.txt
+
+中文使用说明：
+本项目自有代码可在许可证允许的非商业范围内使用、修改和再分发。
+分享原版或修改版时，请一并保留 LICENSE、此 NOTICE 及上述 Required Notice。
+商业用途需另行取得权利人许可。此说明仅帮助阅读，以 LICENSE 英文原文为准。
+
+Third-party components retain their own licenses and attribution notices.
+They are not relicensed under the project's noncommercial license.
+
+Windows portable distribution includes:
+- Node.js 24 (Node.js contributors): https://nodejs.org/
+  The official distribution's complete license and bundled dependency notices
+  are preserved in third-party/Node.js-LICENSE.txt.
+- cloudflared 2026.10.7 (Cloudflare, Inc.):
+  https://github.com/cloudflare/cloudflared/tree/2026.10.7
+  Apache License 2.0; official text in third-party/cloudflared-LICENSE.txt.
+  The official Go 1.27.3 runtime LICENSE and PATENTS are preserved as
+  third-party/cloudflared-Go-LICENSE.txt and cloudflared-Go-PATENTS.txt.
+  The 66 dependency modules embedded in the distributed Windows binary have
+  their applicable upstream LICENSE/LICENCE/COPYING/NOTICE/COPYRIGHT/PATENTS/
+  AUTHORS texts under third-party/cloudflared-vendor/. Exact versions,
+  source archive URLs, and file hashes are listed in
+  third-party/cloudflared-components.json. Each module ZIP was verified
+  against the h1 checksum recorded in the actual binary's Go build information.
+- JavaScript components bundled into the game server and web page.
+  Their license texts and notices are included in third-party/.
+
+The source package retains the cloudflared license inventory under
+portable/third-party/. Other dependency licenses are also available in their
+installed package folders when building from source. Runtime versions are
+recorded with the release.
+
+This project is not affiliated with or endorsed by Node.js, Cloudflare, or
+the authors of its third-party dependencies.
