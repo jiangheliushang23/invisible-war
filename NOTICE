@@ -25,7 +25,10 @@ as five quantized dioramas. The original notice is included in
 portable/third-party/kaykit-medieval-LICENSE.txt in the source package
 and third-party/kaykit-medieval-LICENSE.txt in the Windows distribution.
 
-Windows portable distribution includes:
+The Windows installer is built with NSIS 3.13 and its zlib compression module.
+https://nsis.sourceforge.io/ — see third-party/NSIS-COPYING.txt in the game folder.
+
+Windows distribution includes:
 - Node.js 24 (Node.js contributors): https://nodejs.org/
   The official distribution's complete license and bundled dependency notices
   are preserved in third-party/Node.js-LICENSE.txt.

@@ -6,10 +6,12 @@
 
 ## 下载游玩
 
-打开 [v1.0.0 下载页](https://github.com/jiangheliushang23/invisible-war/releases/tag/v1.0.0)，下载 **`invisible-war-v1.0.0-win-x64.zip`**。支持 Windows 10/11 x64。
+[下载 Windows 安装版](https://github.com/jiangheliushang23/invisible-war/releases/download/v1.1.0/invisible-war-v1.1.0-win-x64-setup.exe) · [下载免安装 ZIP](https://github.com/jiangheliushang23/invisible-war/releases/download/v1.1.0/invisible-war-v1.1.0-win-x64.zip) · [v1.1.0 更新记录和校验文件](https://github.com/jiangheliushang23/invisible-war/releases/tag/v1.1.0)
 
-1. 将整个压缩包解压到一个可写的新目录，不能直接在压缩包中运行。
-2. 同一 Wi-Fi／热点的朋友双击 **`局域网开局.cmd`**；不同网络的朋友双击 **`异地开局.cmd`**。
+两种版本均适用于 Windows 10/11 x64。想先看地图，可以单独打开「3D 沙盘预览」试分兵、切换公告与真实结果。预览使用示例数据，无需联网。
+
+1. 安装版运行 `-setup.exe` 结尾的文件，在开始菜单打开「隐形战争」。免安装版将整个 ZIP 解压到可写的新目录，再打开解压后的文件夹。
+2. 同一 Wi-Fi／热点选「局域网开局」，不同网络选「异地开局」。免安装版双击相应的 `.cmd` 文件。
 3. 按启动窗口的提示打开地址。页面显示“通讯已连接”后，一人填写昵称创建房间，将同一个访问地址和六位房间码发给另两人。
 4. 三人选角并准备后，由房主开始。角色可以重复，提交前可以改，提交后锁定。十回合结束后可在原房间再来一局。
 
@@ -28,11 +30,11 @@ Windows 防火墙询问时，为当前可信的专用网络允许包内 Node.js 
 
 刷新、临时断网或切换应用后，用原手机、原浏览器、原访问地址返回即可恢复当前身份与进度。不要清除站点数据，也不要用随时会关闭的无痕窗口。换手机、换浏览器，或临时公网网址变化后，身份不能自动迁移；局域网地址变化也会使浏览器将它视为另一个站点。有人永久失去身份时，房主可结束本局，再重新开局。
 
-首次运行会在包内创建 `data` 目录。每个发布包均从空存档开始，不含作者或其他玩家的对局。更新时：
+首次开局会在游戏目录创建 `data`。安装版从开始菜单的「隐形战争 · 游戏目录」打开，默认位置是 `%LOCALAPPDATA%\Programs\InvisibleWar`。卸载会保留 `data`。手动迁移旧版存档时，请按以下步骤操作。
 
 1. 停止旧版和新版的启动窗口。
-2. 将新版解压到新目录。
-3. 把旧版的整个 `data` 目录复制到新版目录，替换新版同名目录后再启动。
+2. 安装新版或将 ZIP 解压到新目录。若需重装安装版，请先在 Windows 设置的应用列表中卸载旧版。
+3. 如果新目录中已有需要保留的数据，先单独备份。把旧版的整个 `data` 目录复制到新目录后再开局。原目录重装且已保留存档时可跳过复制。
 
 不要在运行中复制 SQLite 文件，也不要只复制其中一个文件；整个 `data` 目录一起迁移。存档含玩家身份凭据，不要公开分享自己的 `data`。更新采用手动下载，不会自动替换程序。
 
@@ -42,11 +44,11 @@ Windows 防火墙询问时，为当前可信的专用网络允许包内 Node.js 
 
 兵力按 1/1024 兵的整数单位保存。新兵锁定后依次结算守势、毒伤、股神增殖和战斗；随后为赌神预测、神诸葛公告、神盗交换、更新公告、千里眼窥见。十回合后公开真实归属和人数，按占区数、总驻军排名，同分并列。重复角色的资源各自记录，处理顺序首回合随机，此后轮换。
 
-本次便携包的实测结果与尚未完成的项目见 [便携版验收记录](docs/PORTABLE-VALIDATION.md)。浏览器自动化不能替代真实三台手机、干净 Windows 10 系统和实际移动网络的验收。
+安装版和免安装版的实测结果与尚未完成的项目见 [Windows 验收记录](docs/PORTABLE-VALIDATION.md)。浏览器自动化不能替代真实三台手机、干净 Windows 10 系统和实际移动网络的验收。
 
 ## 源码与本地开发
 
-需要 Node.js **24.x**、pnpm **11.25.0**。源码包 `invisible-war-v1.0.0-source.zip` 与游玩包分开提供；源码不含运行环境和已安装依赖。
+需要 Node.js **24.x**、pnpm **11.25.0**。源码包 `invisible-war-v1.1.0-source.zip` 与游玩包分开提供；源码不含运行环境和已安装依赖。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -57,7 +59,7 @@ pnpm start
 
 只想体验沙盘时，运行 `pnpm build:preview`，再用浏览器打开项目根目录下的 `3D沙盘预览.html`。这个单文件预览使用示例数据，可离线试分兵、切换地图、对比终局公告与真实结果。三人对局仍从正常游戏入口进入。
 
-从当前源码构建后，开局默认显示 3D 沙盘。点雪山、城堡、市集、峡谷或水车湾，也可以点地名，所选战区的分兵操作会移到列表首位。旗色对应当前公告，终局可切换查看最后一次公告和真实结果。地图右上角可切换平面图。浏览器不支持 WebGL、图形上下文丢失或模型加载失败时会自动使用平面图，已填的分兵数会保留。
+开局默认显示 3D 沙盘。点雪山、城堡、市集、峡谷或水车湾，也可以点地名，所选战区的分兵操作会移到列表首位。旗色对应当前公告，终局可切换查看最后一次公告和真实结果。地图右上角可切换平面图。浏览器不支持 WebGL、图形上下文丢失或模型加载失败时会自动使用平面图，已填的分兵数会保留。
 
 五个战区由 Kay Lousberg 的 KayKit Medieval Hexagon Pack 1.0 素材改制，使用 18 个模型，按战区合并并烘焙了颜色。模型文件 `src/client/assets/kaykit-medieval.glb` 内的五个网格名为 `Sector_A` 到 `Sector_E`。构建时模型随网页打包，局域网对局无需从外网加载模型或贴图。素材来源及 CC0 许可见 [NOTICE](NOTICE)。
 
@@ -81,15 +83,16 @@ Windows 已安装 Edge 时，可在 PowerShell 设置 `$env:PLAYWRIGHT_CHANNEL='
 node scripts/build-release.mjs
 ```
 
-构建器从干净的发布目录生成预构建服务器与页面，下载并核对固定版本的官方 Windows x64 运行文件，收集第三方许可。第一次构建需要联网；普通玩家启动游玩包无需安装或构建。
+构建器在干净目录生成预构建服务器、游戏页面和离线预览，下载并校验固定版本的运行文件与 NSIS 3.13，收集第三方许可。第一次构建需要联网；普通玩家启动游玩包无需安装或构建。
 
 产物位于 `release/`：
 
-- `invisible-war-v1.0.0-win-x64.zip`：Windows 游玩包。
-- `invisible-war-v1.0.0-source.zip`：独立源码包。
-- `SHA256SUMS`：两个压缩包的 SHA-256 校验值。
+- `invisible-war-v1.1.0-win-x64-setup.exe` 为当前用户安装游戏，附开始菜单入口和卸载程序。
+- `invisible-war-v1.1.0-win-x64.zip` 是免安装游玩包。
+- `invisible-war-v1.1.0-source.zip`：独立源码包。
+- `SHA256SUMS` 包含安装包和两个压缩包的 SHA-256 校验值。
 
-构建缓存位于 `.release-cache/`，不随源码发布。发布目录不应含个人 `data`、日志、身份令牌、`.env`、测试产物或本机临时网址。下载后可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 .\invisible-war-v1.0.0-win-x64.zip`，与 `SHA256SUMS` 对照。
+构建缓存位于 `.release-cache/`，不随源码发布。发布目录不应含个人 `data`、日志、身份令牌、`.env`、测试产物或本机临时网址。下载后可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 .\invisible-war-v1.1.0-win-x64.zip`，与 `SHA256SUMS` 对照。
 
 ## Linux 固定公网部署
 

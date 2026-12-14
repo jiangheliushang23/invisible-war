@@ -12,6 +12,7 @@ process.chdir(root);
 if (process.platform !== 'win32') throw new Error('Windows release packaging requires Windows PowerShell.');
 const req = createRequire(join(root, 'package.json'));
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
+if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Expected a numeric release version.');
 const cache = join(root, '.release-cache');
 const output = join(root, 'release');
 function checkedDirectory(path) {
@@ -24,6 +25,7 @@ checkedDirectory(output);
 const stage = mkdtempSync(join(output, 'stage-'));
 const playerName = `invisible-war-v${version}-win-x64`;
 const sourceName = `invisible-war-v${version}-source`;
+const setupName = `${playerName}-setup.exe`;
 const player = join(stage, playerName);
 const source = join(stage, sourceName);
 const nodeVersion = '24.22.3';
@@ -81,6 +83,9 @@ await esbuild.build({
 });
 copy('scripts/portable-launcher.cjs', join(player, 'app', 'launcher.cjs'));
 copy('dist/web', join(player, 'web'));
+run(process.execPath, ['scripts/build-preview.mjs']);
+copy('3D沙盘预览.html', join(player, '3D沙盘预览.html'));
+copy('portable/invisible-war.ico', join(player, 'invisible-war.ico'));
 for (const name of ['局域网开局.cmd', '异地开局.cmd', '开始之前.txt', '使用说明.txt']) copy(join('portable', name), join(player, name));
 for (const name of ['LICENSE', 'NOTICE', 'README.md']) copy(name, join(player, name));
 const terrainLicense = 'portable/third-party/kaykit-medieval-LICENSE.txt';
@@ -173,6 +178,7 @@ const sourceFiles = [
   'src/client/Battlefield.tsx', 'src/client/SandboxScene.tsx', 'src/client/boardLayout.ts', 'src/client/battlefield.css',
   'src/client/assets/kaykit-medieval.glb', terrainLicense,
   'src/preview/main.tsx', 'src/preview/offline.css', 'scripts/build-preview.mjs',
+  'scripts/windows-setup.nsi', 'portable/invisible-war.ico', 'portable/setup.bmp',
   'tests/server.test.ts', 'tests/rules.test.ts', 'tests/properties.test.ts', 'tests/lan.test.ts',
   'e2e/lan.spec.ts', 'e2e/game.spec.ts',
   'scripts/dev.mjs', 'scripts/browser-server.mjs', 'scripts/build-release.mjs', 'scripts/portable-launcher.cjs', 'scripts/check-portable.mjs', 'scripts/check-public.mjs',
@@ -185,8 +191,18 @@ for (const file of sourceFiles) {
   copy(file, join(source, file));
 }
 for (const file of ['README.md', 'LICENSE', 'NOTICE', '.gitignore', '.gitattributes', '.dockerignore', '.env.example', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'tsconfig.server.json', 'vite.config.ts', 'playwright.config.ts', 'index.html', 'Dockerfile', 'compose.yaml', 'Caddyfile']) copy(file, join(source, file));
-for (const file of ['隐形战争_规则修订版.docx', 'RELEASE-v1.0.0.md', 'PORTABLE-VALIDATION.md']) copy(join('docs', file), join(source, 'docs', file));
-for (const file of ['隐形战争_规则修订版.docx', 'RELEASE-v1.0.0.md', 'PORTABLE-VALIDATION.md']) copy(join('docs', file), join(player, 'docs', file));
+const documents = ['隐形战争_规则修订版.docx', `RELEASE-v${version}.md`, 'PORTABLE-VALIDATION.md'];
+for (const file of documents) copy(join('docs', file), join(player, 'docs', file));
+for (const file of [...documents, 'RELEASE-v1.0.0.md']) copy(join('docs', file), join(source, 'docs', file));
+
+// Expand the verified compiler into a new build directory. No system install is needed.
+const nsisZip = join(cache, 'nsis-3.13.zip');
+download('https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13.zip', nsisZip,
+  'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8');
+ps('Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory($env:IW_NSIS_ZIP,$env:IW_STAGE)', { IW_NSIS_ZIP: nsisZip, IW_STAGE: stage });
+const nsis = join(stage, 'nsis-3.13');
+copy(join(nsis, 'COPYING'), join(player, 'third-party', 'NSIS-COPYING.txt'));
+
 function audit(directory) {
   for (const entry of readdirSync(directory)) {
     const path = join(directory, entry);
@@ -205,7 +221,24 @@ audit(player);
 audit(source);
 archive(player, join(output, playerName + '.zip'));
 archive(source, join(output, sourceName + '.zip'));
-const sums = [playerName + '.zip', sourceName + '.zip'].map(name => `${hash(join(output, name))}  ${name}`).join('\n') + '\n';
+// Generate non-recursive removal instructions from the audited payload, never user data.
+const removeList = join(stage, 'uninstall-files.nsh');
+const removal = [];
+function listFiles(directory) {
+  for (const entry of readdirSync(join(player, directory), { withFileTypes: true })) {
+    if (/[$"!\r\n]/.test(entry.name)) throw new Error(`Unsupported installer filename: ${entry.name}`);
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) listFiles(path);
+    removal.push(`${entry.isDirectory() ? 'RMDir' : 'Delete'} "$INSTDIR\\${path}"`);
+  }
+}
+listFiles('');
+writeFileSync(removeList, '\ufeff' + removal.join('\n') + '\n');
+const setup = join(output, setupName);
+if (existsSync(setup) && !lstatSync(setup).isFile()) throw new Error('Invalid installer destination.');
+run(join(nsis, 'makensis.exe'), ['/V2', '/INPUTCHARSET', 'UTF8', `/DVERSION=${version}`, `/DSETUP=${setup}`,
+  `/DPAYLOAD=${player}`, `/DREMOVE_LIST=${removeList}`, 'scripts/windows-setup.nsi']);
+const sums = [setupName, playerName + '.zip', sourceName + '.zip'].map(name => `${hash(join(output, name))}  ${name}`).join('\n') + '\n';
 writeFileSync(join(output, 'SHA256SUMS'), sums);
 writeFileSync(join(output, 'latest-stage.json'), JSON.stringify({ player, source }, null, 2) + '\n');
 console.log(`Release files created in ${output}`);

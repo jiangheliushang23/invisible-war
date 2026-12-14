@@ -234,9 +234,14 @@ async function lanBase(port) {
 
 try {
   await check('Clean package without data, logs, links or machine paths', async () => {
-    for (const path of ['runtime/node.exe', 'runtime/cloudflared.exe', 'app/launcher.cjs', 'app/server.cjs', 'web/index.html', '局域网开局.cmd', '异地开局.cmd']) {
+    for (const path of ['runtime/node.exe', 'runtime/cloudflared.exe', 'app/launcher.cjs', 'app/server.cjs', 'web/index.html', '3D沙盘预览.html', 'invisible-war.ico', '局域网开局.cmd', '异地开局.cmd']) {
       assert.equal((await lstat(join(source, path))).isFile(), true, `Missing package file ${path}`);
     }
+    const version = JSON.parse(await readFile(join(source, 'version.json'), 'utf8'));
+    const project = JSON.parse(await readFile(join(projectRoot, 'package.json'), 'utf8'));
+    assert.equal(version.version, project.version);
+    const preview = await readFile(join(source, '3D沙盘预览.html'), 'utf8');
+    assert.ok(preview.includes('base64,Z2xURg'), 'Missing embedded preview model');
     await scanCleanTree(source);
     await mkdir(dirname(firstRoot), { recursive: true });
     await cp(source, firstRoot, { recursive: true, errorOnExist: true, force: false });
@@ -252,6 +257,11 @@ try {
     base = await lanBase(port);
     const response = await fetch(base, { signal: AbortSignal.timeout(4000) });
     assert.equal(response.status, 200);
+    const models = (await readdir(join(source, 'web', 'assets'))).filter(name => /^kaykit-medieval-.*\.glb$/.test(name));
+    assert.equal(models.length, 1);
+    const terrain = await fetch(new URL(`/assets/${models[0]}`, base), { signal: AbortSignal.timeout(4000) });
+    assert.equal(terrain.status, 200);
+    assert.deepEqual(Buffer.from(await terrain.arrayBuffer()), await readFile(join(projectRoot, 'src/client/assets/kaykit-medieval.glb')));
     const html = await response.text();
     assert.match(html, /<html[\s>]/i);
     for (const match of html.matchAll(/(?:src|href)="([^\"]+\.(?:js|css))"/g)) {
