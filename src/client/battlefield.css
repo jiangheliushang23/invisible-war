@@ -1,0 +1,153 @@
+.board-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 15px 20px 0;
+}
+.board-heading { display: grid; gap: 4px; }
+.board-heading span { color: #a2ac91; font-size: 10px; }
+.board-heading b { color: #e6e2ce; font-size: 14px; font-weight: 650; }
+.board-switch {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  width: max-content;
+  padding: 3px;
+  border: 1px solid #485541;
+  border-radius: 6px;
+  background: #101911;
+}
+.board-switch button {
+  min-height: 35px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #acb39d;
+  background: transparent;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.board-switch button[aria-pressed='true'] { color: #fae6be; border-color: #686847; background: #353b27; }
+.board-switch button:disabled { opacity: .45; }
+.board-compare { position: relative; z-index: 1; margin: 10px auto 0; }
+.board-compare button { min-width: 76px; }
+.board-content { position: relative; }
+.sandbox-stage { position: relative; width: min(100%, 620px); margin: 0 auto; aspect-ratio: var(--sandbox-aspect); container-type: inline-size; }
+.sandbox-preparing { position: absolute; inset: 0 0 auto; visibility: hidden; pointer-events: none; }
+.sandbox-canvas { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 5px 4px #080f0b88); }
+.sandbox-fog {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 48% 35%, #8ba79664, transparent 58%),
+    radial-gradient(ellipse at 72% 62%, #5d847249, transparent 55%),
+    radial-gradient(ellipse at 15% 67%, #567d696d, transparent 48%);
+  opacity: .25;
+}
+.board-shell[data-finished='true'] .sandbox-fog { opacity: 0; animation: sandbox-clear 1.1s ease-out both; }
+@keyframes sandbox-clear {
+  from { opacity: .98; transform: scale(.96); }
+  to { opacity: 0; transform: translate(5%, -7%) scale(1.17); }
+}
+.sandbox-sector {
+  --owner: #a7b2a1;
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: max-content;
+  min-width: min(23.5%, 105px);
+  max-width: min(30%, 153px);
+  min-height: 44px;
+  padding: 4px 7px;
+  border: 1px solid #69705b;
+  border-radius: 5px;
+  background: #121c17f2;
+  box-shadow: 0 4px 12px #0005;
+  white-space: nowrap;
+  text-align: left;
+  transform: translate(-50%, -50%);
+}
+.sandbox-sector.owner-0 { --owner: #f5ad6d; }
+.sandbox-sector.owner-1 { --owner: #78dbaf; }
+.sandbox-sector.owner-2 { --owner: #b7b6f6; }
+.sandbox-letter { flex: 0 0 auto; font: 700 22px/1 var(--display, monospace); color: var(--owner); }
+.sandbox-sector-copy { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.sandbox-sector-copy b { color: #eae6ce; font-size: 11px; line-height: 1.05; }
+.sandbox-owner { color: var(--owner); font-size: 10px; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.sandbox-troops { color: #f7dfac; font-size: 12px; font-variant-numeric: tabular-nums; }
+.sandbox-troops small { font-size: 8px; font-weight: 500; }
+/* Match each tile and flag without reaching into the next column (31cqw). */
+button.sandbox-sector::before {
+  content: '';
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 30cqw;
+  height: 35cqw;
+  transform: translateX(-45%);
+}
+button.sandbox-sector:hover, button.war-zone:hover { border-color: #e9c384; }
+.sandbox-sector.sector-selected, .board-shell .war-zone.sector-selected { border-color: #f4c982; box-shadow: 0 0 0 2px #e6ba7554; }
+.board-shell button:focus-visible { outline: 2px solid #ffdc9d; outline-offset: 3px; }
+.board-shell .board-legend { z-index: 1; padding-block: 4px 11px; }
+.board-shell .board-legend > span { font-size: 10px; }
+.board-hint { position: relative; margin: 0; padding: 0 10px 12px; color: #c1c7ac; text-align: center; font-size: 11px; }
+.board-shell .war-zone { min-width: 0; }
+.board-shell .zone-owner { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.allocation-row.is-targeted {
+  min-width: 0;
+  padding-inline: 10px;
+  background: #41432a;
+  box-shadow: inset 3px 0 #f4c982;
+}
+.allocation-row.is-targeted .allocation-owner { color: #d5d9bf; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.allocation-row.is-targeted .stepper { height: 44px; }
+.allocation-row.is-targeted .stepper button { min-width: 44px; height: 42px; }
+
+@media (max-width: 500px) {
+  /* Keep the first deployment row in reach below the taller dioramas. */
+  .app:has(.board-shell) .topbar { min-height: 60px; }
+  .app .game.page { padding-top: 12px; }
+  .game .round-header .eyebrow, .game .action-heading:has(~ .allocation-list) .eyebrow { display: none; }
+  .game .round-header h1 { margin-top: 0; }
+  .game .players-strip { padding: 9px 0; margin-top: 9px; }
+  .game .board-shell { margin-top: 12px; }
+  .game .resolution-order { padding: 8px 0 12px; }
+  .game .action-panel:has(.allocation-list) { padding-top: 12px; }
+  .game .action-heading:has(~ .allocation-list) { margin-bottom: 12px; }
+  .board-toolbar { padding: 10px 11px 0; }
+  .board-heading b { font-size: 12px; }
+  .board-switch button { padding-inline: 8px; }
+  .sandbox-sector { padding: 4px 5px; gap: 4px; }
+  .sandbox-letter { font-size: 18px; }
+  .sandbox-troops { font-size: 10px; }
+  .sandbox-troops small { font-size: 8px; }
+}
+@media (max-width: 375px) {
+  .sandbox-sector { max-width: 32%; }
+  .sandbox-sector:has(.sandbox-troops) { display: grid; grid-template-columns: 12px 1fr; gap: 2px 4px; }
+  .sandbox-troops { grid-column: 2; }
+}
+/* Some battles leave exact 1/1024 increments. Preserve the digits and the owner. */
+.sandbox-sector:has(.sandbox-troops[data-long='true']) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 31%;
+  gap: 2px 4px;
+}
+.sandbox-troops[data-long='true'] {
+  grid-column: 1 / -1;
+  font-size: clamp(9px, 2.9cqw, 12px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.zone-troops { max-width: 100%; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  .board-shell[data-finished='true'] .sandbox-fog { animation: none; }
+}

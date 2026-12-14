@@ -1,0 +1,35 @@
+.standalone .game.page { max-width: 700px; padding-top: 16px; }
+.preview-head, .trial-row, .trial-stepper, .standalone footer { display: flex; align-items: center; }
+.preview-head { gap: 20px; }
+.preview-tag { color: #a7b49c; font-size: 12px; margin-left: auto; }
+.preview-tag i { margin-right: 5px; }
+.demo-switch { color: #f5d6a5; min-height: 42px; border: 1px solid #937850; font-size: 13px; padding: 0 16px; background: #312e20; border-radius: 5px; }
+.standalone .game .board-shell { margin-top: 16px; }
+.standalone .sandbox-stage { width: min(100%, max(475px, 71vh), 610px); }
+.trial-controls, .trial-result { border: 1px solid #45513c; border-top: 2px solid #ad9f71; background: #1b251b; padding: 14px 20px; margin-top: 12px; }
+.trial-row { justify-content: space-between; gap: 14px; }
+.trial-row h2, .trial-result h2 { font-size: 16px; font-weight: 600; }
+.trial-row p, .trial-result p { font-size: 12px; color: #c1c7ac; margin-top: 4px; line-height: 1.6; }
+.trial-stepper { margin-left: auto; background: #111a12; border: 1px solid #536142; border-radius: 5px; }
+.trial-stepper button { width: 46px; height: 44px; background: transparent; color: #d3ddad; font-size: 20px; }
+.trial-stepper b { width: 50px; border-inline: 1px solid #364232; text-align: center; font: 20px monospace; color: #ffe3b5; }
+.reset-trial { background: transparent; padding: 0; color: #bdc5aa; font-size: 13px; min-height: 44px; }
+.trial-strip { margin-top: 12px; display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+.trial-strip button { border: 1px solid #46513a; border-radius: 4px; background: #151d15; color: #9faf90; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; font: 14px monospace; min-height: 38px; }
+.trial-strip b { color: #e6e2ce; font-weight: 500; }
+.trial-strip button[aria-pressed=true] { border-color: #e0b374; color: #ffce8b; background: #383822; }
+.standalone footer { justify-content: space-between; color: #929e8c; font-size: 11px; padding: 15px 0 20px; gap: 4px; flex-wrap: wrap; }
+@media (max-width: 500px) {
+ .preview-head { gap: 8px; }
+ .preview-tag { font-size: 10px; }
+ .demo-switch { font-size: 12px; padding: 0 9px; }
+ .trial-controls, .trial-result { padding: 12px; }
+ .trial-row { gap: 8px; }
+ .trial-row p { font-size: 11px; }
+ .trial-row h2 { font-size: 14px; }
+ .trial-stepper button { width: 44px; }
+ .trial-stepper b { width: 35px; }
+ .trial-strip { gap: 5px; }
+ .trial-strip button { padding: 0 8px; }
+ .standalone footer { flex-direction: column; font-size: 10px; }
+}

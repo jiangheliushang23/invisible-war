@@ -17,6 +17,14 @@ https://polyformproject.org/licenses/noncommercial/1.0.0.txt
 Third-party components retain their own licenses and attribution notices.
 They are not relicensed under the project's noncommercial license.
 
+The 3D board uses adapted models from KayKit Medieval Hexagon Pack 1.0
+by Kay Lousberg, dedicated to the public domain under CC0 1.0.
+https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/84fa4e91af6a88989be7c99e0891cede11f2ca38
+The game combines and recolors selected meshes, adds scenery and packs them
+as five quantized dioramas. The original notice is included in
+portable/third-party/kaykit-medieval-LICENSE.txt in the source package
+and third-party/kaykit-medieval-LICENSE.txt in the Windows distribution.
+
 Windows portable distribution includes:
 - Node.js 24 (Node.js contributors): https://nodejs.org/
   The official distribution's complete license and bundled dependency notices

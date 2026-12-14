@@ -83,6 +83,8 @@ copy('scripts/portable-launcher.cjs', join(player, 'app', 'launcher.cjs'));
 copy('dist/web', join(player, 'web'));
 for (const name of ['局域网开局.cmd', '异地开局.cmd', '开始之前.txt', '使用说明.txt']) copy(join('portable', name), join(player, name));
 for (const name of ['LICENSE', 'NOTICE', 'README.md']) copy(name, join(player, name));
+const terrainLicense = 'portable/third-party/kaykit-medieval-LICENSE.txt';
+copy(terrainLicense, join(player, 'third-party', 'kaykit-medieval-LICENSE.txt'));
 const cloudManifestPath = 'portable/third-party/cloudflared-components.json';
 const cloudManifest = JSON.parse(readFileSync(cloudManifestPath, 'utf8'));
 if (cloudManifest.version !== cloudVersion || cloudManifest.binarySha256 !== cloudHash || cloudManifest.missingLicenseText?.length !== 0) throw new Error('Incomplete cloudflared license inventory.');
@@ -120,9 +122,14 @@ copy(cloudCached, join(player, 'runtime', 'cloudflared.exe'));
 // Follow the actual installed production dependency closure, preserving distinct
 // versions and each component's complete LICENSE / NOTICE text.
 const packages = new Map();
+// The npm tarball for Fiber 9.8.2 omits the license present at its upstream tag.
+// https://raw.githubusercontent.com/pmndrs/react-three-fiber/v9.8.2/LICENSE
+const upstreamLicenses = new Map([
+  ['@react-three/fiber@9.8.2', 'portable/third-party/react-three-fiber-9.8.2-LICENSE.txt'],
+]);
 function packageDirectory(name, resolver) {
   // Some dependencies export only named subpaths, without a package root.
-  for (const base of resolver.resolve.paths(name) ?? []) {
+  for (const base of resolver.resolve.paths(`${name}/package.json`) ?? []) {
     const candidate = join(base, name, 'package.json');
     if (existsSync(candidate) && JSON.parse(readFileSync(candidate, 'utf8')).name === name) return realpathSync(dirname(candidate));
   }
@@ -143,7 +150,11 @@ function collect(name, resolver) {
   packages.set(id, { name: manifest.name, version: manifest.version, license: manifest.license ?? 'See license file' });
   const destination = join(player, 'third-party', id.replaceAll('/', '__'));
   const licenseFiles = readdirSync(directory).filter(file => /^(licen[cs]e|copying|notice)([.-]|$)/i.test(file));
-  if (!licenseFiles.length) throw new Error(`Missing license text for ${id}`);
+  if (!licenseFiles.length) {
+    const upstreamLicense = upstreamLicenses.get(id);
+    if (!upstreamLicense) throw new Error(`Missing license text for ${id}`);
+    copy(upstreamLicense, join(destination, 'LICENSE'));
+  }
   for (const file of licenseFiles) copy(join(directory, file), join(destination, file));
   const nested = createRequire(join(directory, 'package.json'));
   for (const dependency of Object.keys(manifest.dependencies ?? {})) collect(dependency, nested);
@@ -159,10 +170,14 @@ const sourceFiles = [
   'src/shared/roles.ts', 'src/shared/protocol.ts', 'src/shared/internal.ts',
   'src/server/lan.ts', 'src/server/index.ts', 'src/server/app.ts', 'src/rules/engine.ts',
   'src/client/useRoom.ts', 'src/client/styles.css', 'src/client/main.tsx', 'src/client/LanAccess.tsx', 'src/client/App.tsx',
+  'src/client/Battlefield.tsx', 'src/client/SandboxScene.tsx', 'src/client/boardLayout.ts', 'src/client/battlefield.css',
+  'src/client/assets/kaykit-medieval.glb', terrainLicense,
+  'src/preview/main.tsx', 'src/preview/offline.css', 'scripts/build-preview.mjs',
   'tests/server.test.ts', 'tests/rules.test.ts', 'tests/properties.test.ts', 'tests/lan.test.ts',
   'e2e/lan.spec.ts', 'e2e/game.spec.ts',
   'scripts/dev.mjs', 'scripts/browser-server.mjs', 'scripts/build-release.mjs', 'scripts/portable-launcher.cjs', 'scripts/check-portable.mjs', 'scripts/check-public.mjs',
   'portable/局域网开局.cmd', 'portable/异地开局.cmd', 'portable/开始之前.txt', 'portable/使用说明.txt', cloudManifestPath,
+  ...upstreamLicenses.values(),
   ...cloudLicenseFiles.map(file => `portable/third-party/${file}`),
 ];
 for (const file of sourceFiles) {
